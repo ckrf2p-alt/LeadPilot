@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadPilot — AI Lead Scoring for Digital Agencies</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f3ef;
+    --cream: #ede9e1;
+    --accent: #ff4d00;
+    --accent-soft: #ff6b2b;
+    --gray: #6b6560;
+    --card-bg: #141414;
+    --border: rgba(245,243,239,0.1);
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; font-weight: 300; line-height: 1.6; overflow-x: hidden; }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 24px 48px; display: flex; align-items: center; justify-content: space-between; background: rgba(10,10,10,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; color: var(--white); text-decoration: none; }
+  .logo span { color: var(--accent); }
+  .nav-cta { background: var(--accent); color: var(--white); padding: 10px 24px; border-radius: 4px; font-size: 14px; font-weight: 500; text-decoration: none; transition: background 0.2s; }
+  .nav-cta:hover { background: var(--accent-soft); }
+
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 120px 48px 80px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -200px; right: -200px; width: 700px; height: 700px; background: radial-gradient(circle, rgba(255,77,0,0.15) 0%, transparent 70%); pointer-events: none; }
+  .hero::after { content: ''; position: absolute; bottom: -100px; left: -100px; width: 500px; height: 500px; background: radial-gradient(circle, rgba(255,77,0,0.06) 0%, transparent 70%); pointer-events: none; }
+
+  .hero-label { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,77,0,0.12); border: 1px solid rgba(255,77,0,0.3); color: var(--accent); font-size: 12px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; padding: 6px 14px; border-radius: 100px; margin-bottom: 32px; width: fit-content; animation: fadeUp 0.6s ease both; }
+  .hero-label::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+
+  h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(48px, 7vw, 96px); line-height: 1.0; letter-spacing: -2px; max-width: 900px; animation: fadeUp 0.6s 0.1s ease both; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .hero-sub { margin-top: 28px; font-size: clamp(16px, 2vw, 20px); color: var(--gray); max-width: 560px; line-height: 1.7; animation: fadeUp 0.6s 0.2s ease both; }
+  .hero-actions { margin-top: 48px; display: flex; gap: 16px; flex-wrap: wrap; animation: fadeUp 0.6s 0.3s ease both; }
+
+  .btn-primary { background: var(--accent); color: var(--white); padding: 16px 36px; border-radius: 4px; font-size: 16px; font-weight: 500; text-decoration: none; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-primary:hover { background: var(--accent-soft); transform: translateY(-2px); }
+  .btn-secondary { background: transparent; color: var(--white); padding: 16px 36px; border-radius: 4px; font-size: 16px; font-weight: 400; text-decoration: none; border: 1px solid var(--border); transition: all 0.2s; }
+  .btn-secondary:hover { border-color: rgba(245,243,239,0.3); background: rgba(245,243,239,0.05); }
+
+  .score-demo { margin-top: 80px; animation: fadeUp 0.6s 0.4s ease both; }
+  .score-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); margin-bottom: 20px; }
+  .leads-preview { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
+  .lead-row { display: flex; align-items: center; gap: 16px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; transition: border-color 0.2s; }
+  .lead-row:hover { border-color: rgba(255,77,0,0.3); }
+  .lead-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+  .lead-info { flex: 1; }
+  .lead-name { font-size: 14px; font-weight: 500; color: var(--white); }
+  .lead-company { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .lead-score { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; }
+  .hot-badge { background: rgba(255,77,0,0.15); border: 1px solid rgba(255,77,0,0.4); color: var(--accent); font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 3px 8px; border-radius: 100px; }
+  .warm-badge { background: rgba(255,180,0,0.12); border: 1px solid rgba(255,180,0,0.3); color: #ffb400; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 3px 8px; border-radius: 100px; }
+  .cold-badge { background: rgba(107,101,96,0.15); border: 1px solid rgba(107,101,96,0.3); color: var(--gray); font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 3px 8px; border-radius: 100px; }
+
+  section { padding: 120px 48px; }
+  .section-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; font-weight: 500; }
+  h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 64px); letter-spacing: -1.5px; line-height: 1.05; max-width: 700px; }
+
+  .problem { border-top: 1px solid var(--border); }
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 64px; align-items: start; }
+  .problem-text p { color: var(--gray); font-size: 18px; line-height: 1.8; margin-top: 24px; }
+  .problem-text p strong { color: var(--white); font-weight: 500; }
+  .stat-stack { display: flex; flex-direction: column; gap: 24px; }
+  .stat-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 32px; }
+  .stat-number { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 56px; letter-spacing: -2px; color: var(--accent); line-height: 1; }
+  .stat-desc { color: var(--gray); font-size: 15px; margin-top: 8px; line-height: 1.5; }
+
+  .how { background: #0d0d0d; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 64px; }
+  .step-number { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 80px; color: rgba(255,77,0,0.1); line-height: 1; margin-bottom: 16px; }
+  .step h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.5px; margin-bottom: 12px; }
+  .step p { color: var(--gray); font-size: 15px; line-height: 1.7; }
+
+  .offer { border-top: 1px solid var(--border); }
+  .offer-card { margin-top: 64px; background: var(--card-bg); border: 1px solid rgba(255,77,0,0.3); border-radius: 12px; padding: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; position: relative; overflow: hidden; }
+  .offer-card::before { content: ''; position: absolute; top: -100px; right: -100px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,77,0,0.08) 0%, transparent 70%); pointer-events: none; }
+  .offer-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,77,0,0.15); border: 1px solid rgba(255,77,0,0.4); color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 5px 12px; border-radius: 100px; margin-bottom: 24px; width: fit-content; }
+  .offer-card h2 { font-size: clamp(32px, 4vw, 52px); }
+  .offer-card p { color: var(--gray); font-size: 17px; line-height: 1.7; margin-top: 20px; }
+  .price-block { text-align: center; }
+  .price-old { font-size: 18px; color: var(--gray); text-decoration: line-through; margin-bottom: 8px; }
+  .price-new { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 80px; letter-spacing: -3px; color: var(--white); line-height: 1; }
+  .price-period { color: var(--gray); font-size: 16px; margin-top: 4px; }
+  .price-note { margin-top: 16px; font-size: 13px; color: var(--accent); font-weight: 500; }
+  .perks { margin-top: 40px; display: flex; flex-direction: column; gap: 12px; }
+  .perk { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--gray); }
+  .perk::before { content: '✓'; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+  .spots-left { margin-top: 32px; font-size: 13px; color: var(--gray); display: flex; align-items: center; gap: 8px; }
+  .spots-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+
+  .cta-section { border-top: 1px solid var(--border); text-align: center; padding: 120px 48px; }
+  .cta-section h2 { margin: 0 auto 24px; max-width: 600px; }
+  .cta-section p { color: var(--gray); font-size: 18px; max-width: 480px; margin: 0 auto 48px; }
+
+  footer { border-top: 1px solid var(--border); padding: 32px 48px; display: flex; align-items: center; justify-content: space-between; }
+  footer p { font-size: 13px; color: var(--gray); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .hero { padding: 100px 24px 60px; }
+    section { padding: 80px 24px; }
+    .problem-grid { grid-template-columns: 1fr; gap: 48px; }
+    .steps { grid-template-columns: 1fr; gap: 32px; }
+    .offer-card { grid-template-columns: 1fr; gap: 48px; padding: 40px 24px; }
+    .cta-section { padding: 80px 24px; }
+    footer { padding: 24px; flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">Lead<span>Pilot</span></a>
+  <a href="#offer" class="nav-cta">Get Founding Access</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-label">AI-Powered Lead Scoring</div>
+  <h1>Your inbox doesn't know<br>which leads <em>matter.</em></h1>
+  <p class="hero-sub">LeadPilot scores every inbound inquiry 1–100 so your agency always knows who needs a response in the next 10 minutes — and who can wait.</p>
+  <div class="hero-actions">
+    <a href="#offer" class="btn-primary">Get Founding Access →</a>
+    <a href="#how" class="btn-secondary">See How It Works</a>
+  </div>
+  <div class="score-demo">
+    <p class="score-label">Live Lead Scoring</p>
+    <div class="leads-preview">
+      <div class="lead-row">
+        <div class="lead-avatar" style="background:rgba(255,77,0,0.15);color:#ff4d00;">SC</div>
+        <div class="lead-info">
+          <div class="lead-name">Sarah Chen</div>
+          <div class="lead-company">Apex Growth Partners · Inbound inquiry</div>
+        </div>
+        <span class="lead-score" style="color:#ff4d00;">94</span>
+        <span class="hot-badge">🔥 Hot</span>
+      </div>
+      <div class="lead-row">
+        <div class="lead-avatar" style="background:rgba(255,180,0,0.12);color:#ffb400;">ER</div>
+        <div class="lead-info">
+          <div class="lead-name">Elena Rodriguez</div>
+          <div class="lead-company">Bright Digital · Follow-up</div>
+        </div>
+        <span class="lead-score" style="color:#ffb400;">71</span>
+        <span class="warm-badge">Warm</span>
+      </div>
+      <div class="lead-row">
+        <div class="lead-avatar" style="background:rgba(107,101,96,0.15);color:#6b6560;">MK</div>
+        <div class="lead-info">
+          <div class="lead-name">Marcus Klein</div>
+          <div class="lead-company">Studio Null · General question</div>
+        </div>
+        <span class="lead-score" style="color:#6b6560;">38</span>
+        <span class="cold-badge">Wait</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="problem">
+  <p class="section-label reveal">The Problem</p>
+  <div class="problem-grid">
+    <div class="problem-text reveal">
+      <h2>All leads look the same in your inbox.</h2>
+      <p>When 30–50 inbound inquiries arrive every week, your team treats them equally. <strong>They're not.</strong></p>
+      <p>The €10,000 client ready to sign this week sits next to the student asking a quick question. Without a scoring system, <strong>your team guesses.</strong></p>
+      <p>And the wrong guess costs you real revenue.</p>
+    </div>
+    <div class="stat-stack reveal">
+      <div class="stat-card">
+        <div class="stat-number">20–30%</div>
+        <div class="stat-desc">of high-value agency inquiries don't get timely follow-up because they got buried during busy periods</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">2 min</div>
+        <div class="stat-desc">is the average time LeadPilot takes to score and surface your hottest lead after it hits your inbox</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <p class="section-label reveal">How It Works</p>
+  <h2 class="reveal">Dead simple.<br>Immediately useful.</h2>
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-number">01</div>
+      <h3>Connect Gmail</h3>
+      <p>One-click Gmail integration. LeadPilot starts reading your inbound inquiries instantly — no manual setup required.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-number">02</div>
+      <h3>AI Scores Every Lead</h3>
+      <p>Every inquiry gets a score from 1 to 100 based on buying intent signals — urgency, budget, decision-making power, and fit.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-number">03</div>
+      <h3>Your Team Knows What to Do</h3>
+      <p>Hot leads surface to the top with clear priority badges. Your team responds to the right people at the right time — every time.</p>
+    </div>
+  </div>
+</section>
+
+<section class="offer" id="offer">
+  <p class="section-label reveal">Founding Client Offer</p>
+  <div class="offer-card reveal">
+    <div>
+      <div class="offer-tag">⚡ 3 Spots Only</div>
+      <h2>Built around your workflow.</h2>
+      <p>We're onboarding 3 founding clients who get LeadPilot at half the launch price — locked forever. In exchange, the Gmail integration gets built directly around how your agency works.</p>
+      <div class="perks">
+        <div class="perk">€150/month locked forever (launches at €300)</div>
+        <div class="perk">Gmail integration built in the next 2 weeks</div>
+        <div class="perk">Direct access to the founder — your feedback shapes the product</div>
+        <div class="perk">Priority onboarding and setup support</div>
+        <div class="perk">Cancel anytime — no contracts</div>
+      </div>
+      <div class="spots-left">
+        <div class="spots-dot"></div>
+        2 founding spots remaining
+      </div>
+    </div>
+    <div class="price-block">
+      <div class="price-old">€300/month at launch</div>
+      <div class="price-new">€150</div>
+      <div class="price-period">per month, forever</div>
+      <div class="price-note">Founding client price — locked permanently</div>
+      <br><br>
+      <a href="mailto:YOUR_EMAIL_HERE" class="btn-primary" style="justify-content:center;width:100%;">Claim Your Spot →</a>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <h2 class="reveal">Ready to stop guessing<br>which leads matter?</h2>
+  <p class="reveal">Book a 15-minute call. We'll show you exactly how LeadPilot works with your agency's inbox.</p>
+  <a href="mailto:YOUR_EMAIL_HERE" class="btn-primary reveal">Book a 15-Minute Call →</a>
+</section>
+
+<footer>
+  <a href="#" class="logo">Lead<span>Pilot</span></a>
+  <p>© 2026 LeadPilot. Built for digital agencies.</p>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  const scores = document.querySelectorAll('.lead-score');
+  scores.forEach(score => {
+    const target = parseInt(score.textContent);
+    let current = 0;
+    const step = target / 40;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      score.textContent = Math.round(current);
+      if (current >= target) clearInterval(timer);
+    }, 30);
+  });
+</script>
+</body>
+</html>
